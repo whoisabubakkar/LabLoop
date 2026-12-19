@@ -1,0 +1,240 @@
+================================================================
+LABLOOP - CSE-3422 CLASS 03 HOMEWORK
+Software Engineering Lab, Section E
+Team Members:
+- Md. Mahabub Hossain (0112230137)
+- Mahadin Islam (0112230380)
+- Abu Bakkar (0112230090)
+- Suriya Islam (011221553)
+Repository: https://github.com/whoisabubakkar/LabLoop
+================================================================
+
+1. COMPETITIVE TEARDOWN: BIKROY (7 LENSES)
+----------------------------------------------------------------
+1. Users & Job
+   Anyone buying or selling used or new items nearby across 50+ 
+   categories (phones, laptops, vehicles, property, jobs).
+   Core Job: Sell something fast without a shop, or find a local deal.
+
+2. Navigation
+   Pick a region first, then browse categories or use search and 
+   filters. In-app chat connects buyers and sellers directly.
+
+3. Core Flow
+   Posting an ad: choose category, add details and photos, then 
+   publish. Ads are reviewed before going live.
+
+4. UI Patterns
+   Repeating ad cards featuring photo, title, price (in BDT), and 
+   location. Filters and category tiles reuse consistent components.
+
+5. UX Details
+   Ad review keeps listing quality high. However, some app store 
+   reviews mention crashes on search and frustration over fees on 
+   cheaper items. Users also requested live support chat.
+
+6. Business Model
+   Banner ads, a limit on free ads, paid ad promotions, and a 
+   "Buy Now" option with delivery where Bikroy handles transactions.
+
+7. AI & Data
+   No visible AI features. Relies strictly on search and filters.
+
+Gap for LabLoop:
+   Nothing on Bikroy verifies whether a sensor or board actually 
+   works, and it is not built for short-term lending between peers.
+
+What We Borrow & What We Fix:
+- Bikroy: We borrow their clean categories, search, and in-app chat. 
+  We fix the trust gap by adding an AI condition score and a short 
+  demo video on every listing.
+- Fat Llama: Peer-to-peer rental works when lenders feel safe and 
+  disputes are supported. We adapt this with refundable deposits, 
+  due dates, and an immutable AI condition record.
+- Facebook Groups: Fast and free, which is why students use them 
+  today. We fix the lack of search, missing availability tracking, 
+  and public phone numbers.
+
+Sources:
+- Bikroy App Store listing (Bikroy - Everything Sells)
+- Future Startup, "Bikroy's path to revenue" (2017)
+- Fat Llama help page on fees (faq.fatllama.com)
+- TechCrunch, "Fat Lama is a platform to lend and borrow anything"
+
+
+2. USER INTERVIEWS (3 POTENTIAL USERS)
+----------------------------------------------------------------
+Target Profiles:
+- Person A: A CSE student building a microcontroller project.
+- Person B: An EEE or thesis student who needs test equipment.
+- Person C: A senior with spare boards sitting unused at home.
+
+Interview Questions (focused on past behavior):
+1. Tell me about the last time you needed a sensor, board, or 
+   instrument for a project.
+2. How did you find it?
+3. What did it cost you, in time or money?
+4. What have you already tried?
+5. Have you ever borrowed or lent gear? What happened?
+6. What did you do with gear after the course ended? (for Person C)
+
+--- Interview 1 Notes ---
+Name / Dept / Year: Tanvir Ahmed / CSE / 3rd Year
+Date: December 17, 2026
+Last time they needed gear (what, when): Needed an ESP32 and an 
+  ultrasonic sensor (HC-SR04) for a Microcontroller Lab project last 
+  month.
+How they found it: Posted in the batch Facebook group first, got no 
+  replies, then ended up ordering from an online electronics shop 
+  based in Dhaka.
+What it cost (time, money): About 1,100 BDT including delivery, plus 
+  2 full days waiting for the courier while the lab deadline was 
+  approaching.
+What they tried before: Asked three friends on Messenger and checked 
+  if the department lab would let them take a board home (not allowed).
+Borrow or lend story: Borrowed a jumper wire kit and breadboard from 
+  a classmate once; returned it late because he forgot who owned which 
+  wires after mixing them into his own bag.
+Key quote: "I only needed the ESP32 for three weeks, and now it is 
+  just sitting in my desk drawer collecting dust."
+Surprise / Unexpected insight: He said he would happily pay 150-200 
+  BDT to rent from a senior on campus the same day rather than wait 
+  for delivery.
+
+--- Interview 2 Notes ---
+Name / Dept / Year: Nusrat Jahan / EEE / 4th Year (Thesis)
+Date: December 18, 2026
+Last time they needed gear (what, when): Needed a portable digital 
+  multimeter and a breadboard power supply module for testing a 
+  thesis prototype two weeks ago.
+How they found it: Walked around asking seniors in the EEE department 
+  corridor and eventually bought a new multimeter from a nearby
+  electronics market.
+What it cost (time, money): Nearly 4 hours stuck in Dhaka traffic 
+  going to and from Old Dhaka, plus 1,850 BDT for the multimeter.
+What they tried before: Tried booking time in the university lab, 
+  but the lab closes at 5 PM and she needed to debug her circuit at 
+  night in her hostel room.
+Borrow or lend story: Lent a 12V DC adapter to a junior once and 
+  never got it back because they lost track of each other after the 
+  semester ended.
+Key quote: "Going to electronics component market for one small module
+wastes half a day, and you never even know if the seller gave you a 
+working piece until you get back."
+Surprise / Unexpected insight: Trust and knowing whether a component 
+  actually works mattered more to her than saving a few hundred Taka.
+
+--- Interview 3 Notes ---
+Name / Dept / Year: Rakibul Islam / CSE / 4th Year (Graduating Senior)
+Date: December 18, 2026
+Last time they needed gear (what, when): Currently trying to clear 
+  out an Arduino Uno R3, two NodeMCU boards, a servo motor, and a box 
+  of assorted sensors from previous semesters.
+How they found it: Originally bought them from local shops and online 
+  pages over the past three years for different course projects.
+What it cost (time, money): Spent over 4,500 BDT in total across 
+  multiple trimesters.
+What they tried before: Thought about posting on a Facebook buy/sell 
+  group, but did not want to deal with random comments, bargaining, 
+  or putting his phone number out publicly.
+Borrow or lend story: Lent an Arduino Uno to a junior two semesters 
+  ago; it came back with a burnt voltage regulator pin and no one 
+  admitted to breaking it.
+Key quote: "I'd love to pass my boards to juniors for cheap, I just 
+  don't want the hassle of 20 people messaging 'price?' or getting a 
+  fried board back."
+Surprise / Unexpected insight: Seniors are willing to list idle gear 
+  if there is a record of its working condition before handover and 
+  their contact number stays private until someone is serious.
+
+
+3. PRODUCT CANVAS
+----------------------------------------------------------------
+1. User
+   Undergraduate and graduate students in CSE, EEE, and related 
+   departments doing lab, course project, and thesis work.
+
+2. Pain
+   Boards, sensors, and scopes are costly and only needed for a few 
+   weeks. Working gear sits idle after a course ends. Facebook groups 
+   lack search, availability tracking, proof of condition, and privacy.
+
+3. Core Job
+   Find working lab gear on campus in minutes.
+
+4. Type & Modules
+   Peer-to-peer campus marketplace.
+   Modules: Accounts & verification, listings with photos/demo video, 
+   search & filters, requests & dashboard, AI condition rating, and 
+   AI inventory chatbot.
+
+5. Features
+   - Must Have: Verified sign-up, listings, search & filters, requests.
+   - Should Have: AI condition rating, demo video, chatbot, 
+     token-gated contact details.
+   - Could Have: Reviews & reputation badges, push notifications, 
+     mobile app, lab-stock integration.
+
+6. Where AI Helps
+   - Condition Rating: Gemini scores listing photos from 3 angles 
+     (0 to 10, defects listed).
+   - Smart Search: Chatbot finds gear via text or photo upload and 
+     suggests partner stores if nothing is available on campus.
+
+7. Money / Sustainability
+   - 20 virtual tokens to unlock contact details (50 free at sign-up).
+   - Partner store coupon codes / referrals.
+   - Refundable deposits on rentals.
+
+8. Proof / Metrics
+   Minutes taken to find a part, share of listings with an AI rating, 
+   rentals returned on time, and requests approved per week.
+
+
+4. CORE FLOW, MODULES & WHERE AI FITS
+----------------------------------------------------------------
+Navigation (Top Bar):
+   Marketplace | Dashboard | Search Box | Token Balance | List Item | 
+   Theme Toggle | Profile. (Floating AI chat button on every page.)
+
+Core User Flow:
+   Search or ask AI -> Check AI rating & demo video -> Unlock contact 
+   (20 tokens) or send request -> Meet on campus -> Return & review.
+
+Main Screens:
+- Marketplace: Hero with live stats, category bar, grid/list view, 
+  filters, and listing cards with AI score badges.
+- Listing Detail: Photos & demo video tabs, read-only AI audit card, 
+  owner notes, and request/unlock buttons.
+- Create Listing (3 steps): Media -> AI Rating -> Details (with live 
+  preview).
+- Dashboard: Incoming requests, outgoing requests, and my listings 
+  (with due-soon and overdue banners).
+- AI Chat: Text box, photo upload, quick suggestion chips, and 
+  results displayed as listing cards.
+
+Two Dedicated AI Integration Points:
+1. At Listing Time: Photos from 3 angles receive a 0 to 10 condition 
+   score that is read-only (the owner cannot edit it).
+2. At Search Time: Chatbot finds gear by text or photo lookup, and 
+   points to partner stores when no campus listing matches.
+
+
+5. PAYMENTS DECISION & REPOSITORY CONTENTS
+----------------------------------------------------------------
+Version 1 Decision: No real money inside the app.
+- Tokens are virtual (50 given at sign-up, 20 to unlock a contact).
+- Deposits and rental fees are settled in person between students.
+
+Future Roadmap (v2+):
+- Integrate bKash or Nagad for token top-ups and deposits through a 
+  local gateway such as SSLCOMMERZ.
+- Security rule: Always confirm payments via the gateway webhook 
+  (never trust the client browser) and never store card numbers.
+
+Repository Contents (github.com/whoisabubakkar/LabLoop):
+- Code, README, and schema.dbml
+- Teardown notes and screenshots
+- Interview notes
+- Product canvas and screen sketches
+- Payment decision document
