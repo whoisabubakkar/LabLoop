@@ -219,14 +219,6 @@ psql "postgresql://postgres:postgres@localhost:5432/labloop" \
 ```bash
 cloudflared tunnel --url http://localhost:5173
 ```
-
-### Demo Accounts (from `backend/db/seed.py`)
-
-| Name | Email | Password | Starter Tokens |
-|---|---|---|---|
-| Alex Chen | `alex.chen@campus.edu` | `password123` | `50` |
-| Maya Patel | `maya.patel@campus.edu` | `password123` | `50` |
-
 ### Key Environment Variables (`backend/.env`)
 
 | Variable | Default | Description |
