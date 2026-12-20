@@ -1,0 +1,200 @@
+Project LabLoop {
+  database_type: 'PostgreSQL'
+  Note: 'LabLoop — Campus lab gear, one loop, with an AI inventory assistant'
+}
+
+// ==========================================
+// 1. Identity & Tokens
+// ==========================================
+
+Table users {
+  id integer [pk, increment]
+  student_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  password_hash varchar(255) [not null]
+  phone varchar(32) [null, note: 'Masked until unlocked via contact_unlocks']
+  messenger_handle varchar(128) [null, note: 'Masked until unlocked via contact_unlocks']
+  token_balance integer [not null, default: 50]
+  created_at timestamptz [not null, default: `now()`]
+
+  Note: 'Campus student profile and token balance.'
+}
+
+Table contact_unlocks {
+  id integer [pk, increment]
+  buyer_id integer [not null]
+  item_id integer [not null]
+  tokens_spent integer [not null, default: 20]
+  unlocked_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    buyer_id
+    item_id
+    (buyer_id, item_id) [unique, name: 'uq_contact_unlocks_buyer_item']
+  }
+
+  Note: 'Ledger of contact info unlocks paid with campus tokens (20 tokens per unique buyer+item).'
+}
+
+// ==========================================
+// 2. Marketplace & AI Grading
+// ==========================================
+
+Table items {
+  id integer [pk, increment]
+  owner_id integer [not null]
+  title varchar(255) [not null]
+  category varchar(100) [not null]
+  description text [null]
+  listing_type varchar(20) [not null, note: "CHECK (listing_type IN ('rent', 'sell', 'share', 'exchange'))"]
+  base_price numeric(10,2) [not null, default: 0.00]
+  deposit_amount numeric(10,2) [not null, default: 0.00]
+  specialty_description text [null]
+  specialty_extra_fee numeric(10,2) [not null, default: 0.00]
+  condition_score integer [null, note: 'Gemini AI audit score (0-10); CHECK (condition_score IS NULL OR (condition_score >= 0 AND condition_score <= 10))']
+  condition_rating_label varchar(32) [null, note: 'Mint | Excellent | Good | Fair | Poor | Broken']
+  condition_confidence numeric(3,2) [null, note: 'Model confidence 0.00-1.00']
+  condition_breakdown jsonb [not null, default: `'{}'::jsonb`, note: '4-metric sub-score breakdown']
+  condition_summary text [null, note: 'Gemini AI condition summary']
+  defect_tags jsonb [not null, default: `'[]'::jsonb`, note: 'JSON array of detected defect tags']
+  defect_details jsonb [not null, default: `'[]'::jsonb`, note: 'Structured defects with severity and angle']
+  recommended_checks jsonb [not null, default: `'[]'::jsonb`, note: 'Suggested buyer handoff checks']
+  owner_condition_notes text [null, note: 'Optional editable owner commentary separate from AI score']
+  condition_source varchar(20) [not null, default: 'ungraded', note: "CHECK (condition_source IN ('ai', 'ungraded'))"]
+  condition_model varchar(64) [null, note: 'Gemini model identifier used for audit']
+  condition_graded_at timestamptz [null, note: 'When AI audit was last completed']
+  status varchar(32) [not null, default: 'available']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    owner_id
+    category
+  }
+
+  Note: 'Hardware/component listing with pricing, specialty option, and AI condition audit.'
+}
+
+Table item_photos {
+  id integer [pk, increment]
+  item_id integer [not null]
+  angle_label varchar(20) [not null, note: "CHECK (angle_label IN ('front', 'back', 'angled_pins', 'extra'))"]
+  image_url text [not null]
+  uploaded_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    item_id
+  }
+
+  Note: 'Guided item photo (1 to 3+ per listing) with angle label for AI grading.'
+}
+
+Table item_videos {
+  id integer [pk, increment]
+  item_id integer [not null]
+  video_url text [not null]
+  thumbnail_url text [null]
+  mime_type varchar(64) [not null]
+  duration_seconds numeric(6,2) [null]
+  file_size_bytes bigint [not null]
+  caption varchar(255) [null]
+  compatibility_warning text [null]
+  uploaded_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    item_id
+  }
+
+  Note: 'Short functional demo video (0 to 1 per listing in MVP; max 60s / 50 MB).'
+}
+
+Table partner_links {
+  id integer [pk, increment]
+  keyword_tag varchar(100) [not null]
+  partner_name varchar(255) [not null]
+  product_url text [not null]
+  coupon_code varchar(64) [null]
+
+  indexes {
+    keyword_tag
+  }
+
+  Note: 'Partner store fallback catalog with pre-applied coupon codes for AI chatbot redirects.'
+}
+
+// ==========================================
+// 3. Rentals & Reviews
+// ==========================================
+
+Table requests {
+  id integer [pk, increment]
+  item_id integer [not null]
+  requester_id integer [not null]
+  include_specialty boolean [not null, default: false]
+  total_agreed_price numeric(10,2) [not null]
+  status varchar(32) [not null, default: 'pending']
+  due_date timestamptz [null]
+  reminder_sent boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    item_id
+    requester_id
+  }
+
+  Note: 'Rental, purchase, or exchange request workflow.'
+}
+
+Table reviews {
+  id integer [pk, increment]
+  request_id integer [not null]
+  reviewer_id integer [not null]
+  reviewee_id integer [not null]
+  rating integer [not null, note: 'CHECK (rating >= 1 AND rating <= 5)']
+  comment text [null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    request_id
+    reviewer_id
+    reviewee_id
+  }
+
+  Note: 'Post-transaction rating and feedback.'
+}
+
+// ==========================================
+// TableGroups (Color-Coded Domain Containers)
+// ==========================================
+
+TableGroup "Identity & Tokens" [color: #3B82F6] {
+  users
+  contact_unlocks
+}
+
+TableGroup "Marketplace & AI Grading" [color: #10B981] {
+  items
+  item_photos
+  item_videos
+  partner_links
+}
+
+TableGroup "Rentals & Reviews" [color: #F59E0B] {
+  requests
+  reviews
+}
+
+// ==========================================
+// Relationships (Foreign Keys)
+// ==========================================
+
+Ref fk_items_owner: items.owner_id > users.id [delete: cascade]
+Ref fk_item_photos_item: item_photos.item_id > items.id [delete: cascade]
+Ref fk_item_videos_item: item_videos.item_id > items.id [delete: cascade]
+Ref fk_contact_unlocks_buyer: contact_unlocks.buyer_id > users.id [delete: cascade]
+Ref fk_contact_unlocks_item: contact_unlocks.item_id > items.id [delete: cascade]
+Ref fk_requests_item: requests.item_id > items.id [delete: cascade]
+Ref fk_requests_requester: requests.requester_id > users.id [delete: cascade]
+Ref fk_reviews_request: reviews.request_id > requests.id [delete: cascade]
+Ref fk_reviews_reviewer: reviews.reviewer_id > users.id [delete: cascade]
+Ref fk_reviews_reviewee: reviews.reviewee_id > users.id [delete: cascade]
